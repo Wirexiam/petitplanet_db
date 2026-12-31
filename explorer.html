@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Обозреватель Unity · Petit Planet DB</title>
+<link rel="stylesheet" href="explorer.css"><script defer src="generated/explorer/catalog.js"></script><script defer src="explorer.js"></script>
+</head><body>
+<header><a href="index.html">← Petit Planet DB</a><h1>Обозреватель Unity</h1><span id="version"></span><button id="theme" aria-label="Сменить тему">◐</button></header>
+<main>
+<aside><h2>Источники</h2><button id="all">Все объекты</button>
+<details open><summary>Файлы Unity</summary><div id="tree"></div></details>
+<button id="audit" hidden>Проверка файлов</button>
+<p id="info"></p></aside>
+<section id="results"><div class="tools">
+<input id="search" type="search" aria-label="Поиск" placeholder="Имя, pathID, хеш или класс  /">
+<select id="type" aria-label="Тип"></select>
+<select id="order" aria-label="Сортировка"><option value="name">По имени</option><option value="size">По размеру</option><option value="id">По ID</option></select>
+<label><input id="duplicates" type="checkbox"> Повторы</label></div>
+<div class="bar"><span id="count" aria-live="polite"></span><button id="csv">Список CSV ↓</button><button id="prev" aria-label="Назад по страницам">←</button><button id="next" aria-label="Вперёд по страницам">→</button></div>
+<div id="list"></div></section>
+<article id="card"><p>Загрузите каталог командой python -m ppdb.explorer</p></article>
+</main></body></html>

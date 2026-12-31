@@ -99,3 +99,6 @@ body{font-size:14px}.shell{width:92%}main{padding:14px 0 36px}
 dialog article,.dialogbar{padding:14px}dl{display:block}dt{border:none;padding-bottom:0}dd{padding-top:2px}
 footer{gap:4px}footer button{padding:9px}
 }
+
+.hero .explorer{display:inline-block;position:relative;margin:10px 10px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+@media(max-width:720px){.hero .explorer{display:block;width:fit-content;margin-left:0;font-size:12px}}

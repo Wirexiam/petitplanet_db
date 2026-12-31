@@ -23,3 +23,4 @@ jobs:
       - run: python -m compileall -q build.py ppdb tests
       - run: python -m unittest discover -s tests -v
       - run: node --check app.js
+      - run: node --check explorer.js

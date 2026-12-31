@@ -1,6 +1,7 @@
 # Разрешён только проверяемый исходный код и документация
 /*
 !/.gitignore
+!/.gitattributes
 !/.github/
 /.github/*
 !/.github/workflows/
@@ -16,6 +17,10 @@
 !/index.html
 !/app.js
 !/style.css
+!/explorer.html
+!/explorer.js
+!/explorer.css
+!/UnityExplorer.cmd
 !/ppdb/
 !/tests/
 /ppdb/*
