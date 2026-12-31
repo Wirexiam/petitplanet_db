@@ -59,7 +59,15 @@ with sync_playwright() as pw:
         page.click("#close")
         page.click("#tab-research")
         page.select_option("#section", "coverage")
-        expect(page.locator("#list button")).to_have_count(5)
+        expect(page.locator("#list button")).to_have_count(6)
+        page.select_option("#section", "text_layers")
+        expect(page.locator("#list button")).to_have_count(4)
+        page.select_option("#section", "official_strings")
+        expect(page.locator("#list button")).to_have_count(0)
+        page.select_option("#section", "localization_scripts")
+        page.fill("#q", "TextMapDocId")
+        expect(page.locator("#list button")).to_have_count(1)
+        page.fill("#q", "")
         if page.evaluate(
             "DATA.content_evidence[2].length && DATA.build[2].some(r=>r[0]==='listening_samples')"
         ):

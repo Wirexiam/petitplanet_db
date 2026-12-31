@@ -87,7 +87,7 @@ class Snapshot(unittest.TestCase):
         ]:
             self.assertEqual(self.db.execute("SELECT count(*) FROM " + table).fetchone()[0], count)
         stages = self.db.execute("SELECT * FROM coverage ORDER BY stage").fetchall()
-        self.assertEqual(len(stages), 5)
+        self.assertEqual(len(stages), 6)
         self.assertEqual(stages[3][4:7], (0, 0, 0))
         self.assertEqual(stages[4][1:4], stages[3][1:4])
         self.assertEqual(
@@ -111,6 +111,50 @@ class Snapshot(unittest.TestCase):
                     self.assertEqual(
                         (clip.getframerate(), clip.getnchannels(), clip.getnframes()), (16000, 1, samples)
                     )
+
+    def test_localization(self):
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 5)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(DISTINCT path),COUNT(*) FROM localization_audit").fetchone(),
+            (2312, 2312),
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT COUNT(*),sum(refs),sum(incoming),sum(paths) FROM localization_scripts WHERE name LIKE '%TextMap%' OR class LIKE '%TextMap%'"
+            ).fetchone(),
+            (22, 0, 0, 0),
+        )
+        self.assertEqual(
+            self.db.execute("SELECT count(DISTINCT path),sum(entries) FROM package_languages").fetchone(),
+            (79, 38321),
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM localization_audit WHERE category='undecoded'"
+            ).fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT sum(entries),sum(json_extract(detail,'$.duplicate_payloads')) FROM localization_audit WHERE category='UnityFS'"
+            ).fetchone(),
+            (41, 41),
+        )
+        layers = dict(self.db.execute("SELECT layer,entries FROM text_layers"))
+        self.assertEqual(layers["official"], 0)
+        self.assertEqual(
+            layers["asr"], 2 * self.db.execute("SELECT count(*) FROM voice_readings").fetchone()[0]
+        )
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM localized_lines").fetchone()[0], 0)
+        self.assertIsNone(
+            self.db.execute("SELECT 1 FROM search WHERE section='official_strings'").fetchone()
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM search WHERE section='transcriptions' AND status='verify'"
+            ).fetchone()[0],
+            layers["asr"],
+        )
 
     def test_images(self):
         self.assertEqual(self.db.execute("SELECT count(*) FROM images").fetchone(), (900,))

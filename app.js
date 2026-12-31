@@ -39,8 +39,15 @@ for (const [s,p,k,t,q] of rows("edges")) {
   add(links,t+"#"+q,[relations[k][1],s+"#"+p]);
 }
 const menus={home:"Обзор",catalog:"Системы",images:"Галерея",videos:"Видео",research:"Исследователь"};
-const facets={structures:"kind",ui_labels:"component",content_evidence:"kind",voice_readings:"agreement",sprite_flags:"word",audio_headers:"header",persona_mentions:"module",objects:"type",media:"kind",texts:"format",translations:"locale",textures:"source",images:"kind",files:"extension",scripts:"assembly",edges:"relation",videos:"tutorial",bindings:"source",startup:"assembly"};
+const facets={transcriptions:"model",localization_audit:"category",localization_scripts:"namespace",package_languages:"folder",localized_lines:"locale",official_strings:"locale",machine_translations:"locale",subtitle_ocr:"locale",structures:"kind",ui_labels:"component",content_evidence:"kind",voice_readings:"agreement",sprite_flags:"word",audio_headers:"header",persona_mentions:"module",objects:"type",media:"kind",texts:"format",translations:"locale",textures:"source",images:"kind",files:"extension",scripts:"assembly",edges:"relation",videos:"tutorial",bindings:"source",startup:"assembly"};
 const hints={
+  transcriptions:"Два варианта распознавания каждой записи. Это машинный текст. Для выборки без повторов откройте «Совпадения распознавания».",
+  text_layers:"В ASR каждая модель учитывается отдельно. Официальные строки считаются по коллекции, языку и ID.",
+  official_strings:"Письменные данные из локальных игровых таблиц. Пустая выборка означает отсутствие подтверждённых строк.",
+  localized_lines:"Связи по ключам. Если исходная строка отсутствует, текст остаётся пустым.",
+  localization_audit:"Количество записей зависит от формата. Для закрытых контейнеров проверен только заголовок.",
+  localization_scripts:"Совпадение имени класса даёт направление поиска. Прямые ссылки указаны отдельно.",
+  package_languages:"ID языка действует внутри пакета. Внешние записи с меткой sfx могут находиться в языковой папке.",
   item_claims:"Числа из речи. В покрытие входят совпадения двух разных записей. Реальные параметры игры требуют проверки.",
   speech_lines:"Две локальные модели дали одинаковые слова. Пунктуация и написание имён могут отличаться от оригинала.",
   voice_readings:"Машинная расшифровка английской речи. 1 — совпадение по критериям отбора, 0 — нужна дополнительная проверка.",
@@ -236,7 +243,7 @@ function detail(key,row,remember=true) {
     const match=rows(other).find(r=>r.slice(0,5).every((v,i)=>v===row[i]));
     if(match)button(related,label(other),()=>detail(other,match));
   }
-  if (["voice_readings","speech_lines","content_evidence","item_claims"].includes(key)) {
+  if (["voice_readings","speech_lines","content_evidence","item_claims","transcriptions","machine_translations"].includes(key)) {
     const path=value(key,row,"path"),offset=value(key,row,"offset");
     const reviewed=rows("content_evidence").some(r=>r[4]===path && r[5]===offset);
     const recording=rows("voice_readings").find(r=>r[6]===path && r[8]===offset);

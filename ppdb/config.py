@@ -7,7 +7,15 @@ HOME = Path(__file__).resolve().parents[1]
 def settings(path):
     path = Path(path).resolve()
     cfg = json.loads(path.read_bytes())
-    for key in ("client", "sophon_manifest", "sophon_csv", "voice_results", "voice_review"):
+    for key in (
+        "client",
+        "sophon_manifest",
+        "sophon_csv",
+        "voice_results",
+        "voice_review",
+        "mt_input",
+        "ocr_input",
+    ):
         if cfg.get(key):
             cfg[key] = (path.parent / cfg[key]).resolve(strict=True)
     cfg["voice_models"] = {

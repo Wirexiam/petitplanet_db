@@ -42,8 +42,18 @@ def snapshot(db, stage):
     )
     links = count("""SELECT count(*) FROM (SELECT DISTINCT e.subject,v.sha256 FROM content_evidence e
       JOIN voice_readings v USING(path,offset) WHERE e.kind='self')""")
+    # Строка TextMap сама по себе может быть подписью. Для реплики нужен явный контекст.
+    explicit = db.execute("""SELECT DISTINCT collection,locale,text_id,speaker_id FROM localized_lines l
+      WHERE text IS NOT NULL AND (speaker_id IS NOT NULL OR line_id IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM dialogue_lines d WHERE d.source||'#'||d.path_id=l.collection
+                       AND d.line_id=l.text_id)""").fetchall()
+    extra = len({r[:3] for r in explicit})
+    for *_, speaker in explicit:
+        if speaker is not None:
+            speakers.add(speaker)
+            links += 1
     metrics = [
-        lines + direct,
+        lines + direct + extra,
         len(speakers),
         links + direct,
         count("SELECT count(DISTINCT subject) FROM corroborated_claims"),

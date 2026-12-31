@@ -7,7 +7,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from ppdb import content, scraper
+from ppdb import content, localization, localization_audit, scraper
 from ppdb.config import HOME, settings
 from ppdb.export import SECTIONS, export, index_and_write
 from ppdb.importer import populate
@@ -44,6 +44,11 @@ def build(cfg):
             content.snapshot(db, "04 · Персонажи и сюжет")
             content.import_review(db, cfg, release[0], objects=True)
             content.snapshot(db, "05 · Названия и свойства")
+            print("Локализация и языковые пакеты", flush=True)
+            localization_audit.audit(db, cfg)
+            localization.official(db, cfg, release[0])
+            localization.derived(db, cfg, release[0])
+            content.snapshot(db, "06 · Письменная локализация")
             if cfg.get("listening_samples"):
                 content.listening_samples(db, cfg, HOME / "generated" / "speech")
                 db.execute("INSERT INTO build VALUES ('listening_samples','1','local review')")

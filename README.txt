@@ -70,3 +70,17 @@ Petit Planet DB · Локальная исследовательская энц�
   .\.venv\Scripts\python.exe build.py --export coverage speech_lines content_evidence
 
 У ASR статус verify. Совпадение слов не гарантирует правильное написание имени или полноту фразы. Расшифровки, аудио и рабочая разметка исключены из Git.
+
+Оригинальная локализация и производные источники, схема 5
+Результаты и ограничения приведены в LOCALIZATION.md. При обычной сборке аудит выполняется автоматически. Для расширенной проверки на локальном снимке и экспорта выполните
+  .\.venv\Scripts\python.exe -m ppdb.check_localization
+  .\.venv\Scripts\python.exe build.py --export text_layers official_strings localized_lines localization_sources transcriptions machine_translations subtitle_ocr package_languages localization_scripts localization_audit
+
+На ревизии 1661945 оставьте localization_tables пустым. Для другой ревизии добавляйте туда только проверенные игровые источники. Пример схемы двух вымышленных таблиц
+  [
+    {"collection":"demo","role":"strings","locale":"ru","source":"PetitPlanet_Data/StreamingAssets/demo.json","format":"JSON","keys":["strings"]},
+    {"collection":"demo","role":"links","locale":"ru","source":"PetitPlanet_Data/Persistent/demo.tsv","format":"TSV","columns":{"id":"TextID","speaker":"Actor","quest":"QuestID","line":"LineID"}}
+  ]
+Путь source берётся из files либо задаётся как имя_файла_Unity#pathID для TextAsset. Указывайте только доступные файлы в пределах установки. Поддерживаются JSON (список записей или словарь ID → текст), CSV, TSV, DataPack v5 и protobuf. Для UTF без BOM задайте encoding из utf-8, utf-16-le, utf-16-be, utf-32-le, utf-32-be. Поле keys задаёт путь внутри JSON. При наличии columns перечислите все нужные соответствия. В strings обязательны id и text. В links нужен id текста и хотя бы одно из speaker, quest, line. Язык берётся из locale строки или описания. Повтор ID в одной коллекции и языке останавливает сборку. Для protobuf укажите repeated (номер поля с повторяющимися сообщениями) и fields, например {"id":1,"text":2}. Это пример синтетической схемы. Поддержаны беззнаковые varint, fixed32, fixed64 и UTF-8. Для старого dialogue_sources можно задать язык в dialogue_locales по тому же ключу. Без языка используется und.
+
+Входы mt_input и ocr_input принимают пути к локальным файлам JSONL в UTF-8. Одна строка содержит объект с полями revision, engine, locale и text. Для перевода добавьте строковый id аудио, clip_sha, model, model_sha и input_sha (SHA-256 точной транскрипции в UTF-8). Для OCR добавьте frame (имя изображения относительно папки JSONL), image_sha, time_ms и при наличии confidence в диапазоне от 0 до 1. Внешние сервисы не вызываются. Модули переводчика и распознавания изображения не входят в импортёр. Храните входы и кадры в generated. Сборка читает их заново. Без входов соответствующие разделы остаются пустыми.
