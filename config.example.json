@@ -1,0 +1,7 @@
+{
+  "client": "../PetitPlanet/Petit Planet Game",
+  "unity": ["resources.assets", "globalgamemanagers.assets", "level0", "sharedassets0.assets", "globalgamemanagers", "Resources/unity default resources", "Resources/unity_builtin_extra"],
+  "sophon_csv": null,
+  "sophon_manifest": null,
+  "snapshot_revision": null
+}
