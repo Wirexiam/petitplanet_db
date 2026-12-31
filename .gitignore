@@ -2,7 +2,9 @@
 /*
 !/.gitignore
 !/.github/
+/.github/*
 !/.github/workflows/
+/.github/workflows/*
 !/.github/workflows/check.yml
 !/LICENSE
 !/*.md
@@ -16,8 +18,13 @@
 !/style.css
 !/ppdb/
 !/tests/
-!/tools/
+/ppdb/*
+!/ppdb/*.py
+/tests/*
+!/tests/*.py
 !/migrations/
+/migrations/*
+!/migrations/*.sql
 **/__pycache__/
 *.py[cod]
 *.sqlite*
