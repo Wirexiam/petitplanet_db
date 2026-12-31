@@ -33,18 +33,25 @@ function add(map,k,item) {
 }
 for (const [s,p,k,f,v] of rows("tags")) add(tags,s+"#"+p,[k,f,v]);
 for (const [path,k,v] of rows("video_tags")) add(tags,path,[k,"name",v]);
-const relations = {component:["Компонент","В составе"],owner:["Владелец","Компонент"],script:["Скрипт","Экземпляр"],parent:["Родитель","Потомок"],texture:["Текстура","Спрайт"]};
+const relations = {sprite:["Спрайт интерфейса","Изображение интерфейса"],component:["Компонент","В составе"],owner:["Владелец","Компонент"],script:["Скрипт","Экземпляр"],parent:["Родитель","Потомок"],texture:["Текстура","Спрайт"]};
 for (const [s,p,k,t,q] of rows("edges")) {
   add(links,s+"#"+p,[relations[k][0],t+"#"+q]);
   add(links,t+"#"+q,[relations[k][1],s+"#"+p]);
 }
 const menus={home:"Обзор",catalog:"Системы",images:"Галерея",videos:"Видео",research:"Исследователь"};
-const facets={audio_headers:"header",persona_mentions:"module",objects:"type",media:"kind",texts:"format",translations:"locale",textures:"source",images:"kind",files:"extension",scripts:"assembly",edges:"relation",videos:"tutorial",bindings:"source",startup:"assembly"};
+const facets={structures:"kind",ui_labels:"component",content_evidence:"kind",voice_readings:"agreement",sprite_flags:"word",audio_headers:"header",persona_mentions:"module",objects:"type",media:"kind",texts:"format",translations:"locale",textures:"source",images:"kind",files:"extension",scripts:"assembly",edges:"relation",videos:"tutorial",bindings:"source",startup:"assembly"};
 const hints={
+  item_claims:"Числа из речи. В покрытие входят совпадения двух разных записей. Реальные параметры игры требуют проверки.",
+  speech_lines:"Две локальные модели дали одинаковые слова. Пунктуация и написание имён могут отличаться от оригинала.",
+  voice_readings:"Машинная расшифровка английской речи. 1 — совпадение по критериям отбора, 0 — нужна дополнительная проверка.",
+  content_evidence:"Рабочие имена из аудио. Только self означает, что говорящий представился. Упоминание имени не определяет автора.",
+  coverage:"Накопительные показатели. Реплики из озвучки считаются по уникальным текстам двух моделей. Технические строки исключены.",
+  dialogue_lines:"Только явно размеченные таблицы реплик из TextAsset. У озвучки есть отдельный раздел.",
+  ui_labels:"Надписи интерфейса и SDK. В игровые реплики не включены.",
   catalog:"Метки основаны на идентификаторах. Откройте запись, чтобы увидеть совпадения и источник.",
   videos:"Параметры из заголовков USM. Принадлежность к обучающим роликам определена по папке Tutorial.",
   images:"Локальные превью до 512 пикселей. В карточке доступны исходные размеры и ссылки Unity.",
-  translations:"Служебные строки SDK и справочники кодов стран. Игровые диалоги не установлены.",
+  translations:"Служебные строки SDK и справочники кодов стран. В игровые реплики не включены.",
   dictionary:"Сопоставление ключей интерфейса SDK с русским словарём.",
   media:"Записи Wwise и блоки CRID. Количество блоков отличается от числа файлов.",
   changes:"Сравнение соседних ревизий по SHA-256. Для сравнения нужны две сборки.",
@@ -187,6 +194,7 @@ function show() {
 function detail(key,row,remember=true) {
   const dialog=$("detail"),card=$("card");
   if (!dialog.open) stack.length=0;
+  card.querySelector("audio")?.pause();
   if (remember) stack.push([key,row]);
   $("back").hidden=stack.length<2;
   card.replaceChildren();
@@ -228,6 +236,28 @@ function detail(key,row,remember=true) {
     const match=rows(other).find(r=>r.slice(0,5).every((v,i)=>v===row[i]));
     if(match)button(related,label(other),()=>detail(other,match));
   }
+  if (["voice_readings","speech_lines","content_evidence","item_claims"].includes(key)) {
+    const path=value(key,row,"path"),offset=value(key,row,"offset");
+    const reviewed=rows("content_evidence").some(r=>r[4]===path && r[5]===offset);
+    const recording=rows("voice_readings").find(r=>r[6]===path && r[8]===offset);
+    if (reviewed && recording && meta.listening_samples==="1") {
+      const player=node("audio","",card);
+      player.controls=true;
+      player.preload="none";
+      player.src="generated/speech/"+recording[10]+".wav";
+    }
+    for (const k of ["voice_readings","content_evidence","item_claims","media"]) {
+      if(k===key) continue;
+      for(const r of rows(k)) if(value(k,r,"path")===path && value(k,r,"offset")===offset)
+        button(related,label(k)+" · "+(value(k,r,"id")||r[0]),()=>detail(k,r));
+    }
+  }
+  if (key==="resource_refs") {
+    const ref=byObject.objects.get(row[2]+"#"+row[3]);
+    if(ref)button(related,"Зависимость · "+ref[0],()=>detail("objects",ref));
+  }
+  if(obj) for (const k of ["resource_paths","ui_labels","sprite_flags","structures"])
+    for(const r of rows(k)) if (id(k,r)===uid && row!==r) button(related,label(k)+" · "+String(r[0]).slice(0,55),()=>detail(k,r));
   const file=rows("files").find(r=>r[2]===uid || r[2]==="PetitPlanet_Data/"+value(key,row,"source") || r[2]===value(key,row,"path"));
   if (file && key!=="files")button(related,"Файл · "+file[0],()=>detail("files",file));
   if (key==="files"||key==="video_tags"||key==="media") {
@@ -275,6 +305,7 @@ function download(format) {
 }
 $("theme").setAttribute("aria-label","Сменить тему");
 $("back").onclick=()=>{stack.pop();detail(...stack.at(-1),false)};
+$("detail").onclose=()=>$("card").querySelector("audio")?.pause();
 $("close").onclick=()=>$("detail").close();
 $("prev").onclick=()=>{page--;show();window.scrollTo(0,0)};
 $("next").onclick=()=>{page++;show();window.scrollTo(0,0)};

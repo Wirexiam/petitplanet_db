@@ -7,9 +7,12 @@ HOME = Path(__file__).resolve().parents[1]
 def settings(path):
     path = Path(path).resolve()
     cfg = json.loads(path.read_bytes())
-    for key in ("client", "sophon_manifest", "sophon_csv"):
+    for key in ("client", "sophon_manifest", "sophon_csv", "voice_results", "voice_review"):
         if cfg.get(key):
             cfg[key] = (path.parent / cfg[key]).resolve(strict=True)
+    cfg["voice_models"] = {
+        name: (path.parent / location).resolve() for name, location in cfg.get("voice_models", {}).items()
+    }
     root = cfg["client"]
     if root == HOME or HOME.is_relative_to(root) or root.is_relative_to(HOME):
         raise ValueError("Храните клиент за пределами репозитория")

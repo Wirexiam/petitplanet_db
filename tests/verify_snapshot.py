@@ -78,6 +78,40 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM persona").fetchone(), (6,))
         self.assertTrue(self.db.execute("SELECT 1 FROM search WHERE search MATCH 'InsectFight'").fetchone())
 
+    def test_content(self):
+        for table, count in [
+            ("resource_paths", 1082),
+            ("resource_refs", 39450),
+            ("sprite_flags", 390),
+            ("ui_labels", 959),
+        ]:
+            self.assertEqual(self.db.execute("SELECT count(*) FROM " + table).fetchone()[0], count)
+        stages = self.db.execute("SELECT * FROM coverage ORDER BY stage").fetchall()
+        self.assertEqual(len(stages), 5)
+        self.assertEqual(stages[3][4:7], (0, 0, 0))
+        self.assertEqual(stages[4][1:4], stages[3][1:4])
+        self.assertEqual(
+            stages[4][4],
+            self.db.execute("SELECT COUNT(DISTINCT subject) FROM corroborated_claims").fetchone()[0],
+        )
+        self.assertEqual(stages[0][1:], (0,) * 7)
+        self.assertEqual(stages[1][1:], (0,) * 7)
+        self.assertEqual(stages[2][1], self.db.execute("SELECT count(*) FROM speech_lines").fetchone()[0])
+        self.assertEqual(stages[2][2:], (0,) * 6)
+        self.assertIsNone(
+            self.db.execute("""SELECT 1 FROM speech_lines s JOIN voice_readings v USING(path,offset)
+          WHERE v.agreement<>1 OR v.sha256<>s.sha256 OR s.transcript<>v.transcript""").fetchone()
+        )
+        if self.db.execute("SELECT 1 FROM build WHERE key='listening_samples'").fetchone():
+            import wave
+
+            for digest, samples in self.db.execute("""SELECT DISTINCT sha256,samples FROM content_evidence
+                JOIN voice_readings USING(path,offset)"""):
+                with wave.open(str(ROOT / "generated" / "speech" / (digest + ".wav"))) as clip:
+                    self.assertEqual(
+                        (clip.getframerate(), clip.getnchannels(), clip.getnframes()), (16000, 1, samples)
+                    )
+
     def test_images(self):
         self.assertEqual(self.db.execute("SELECT count(*) FROM images").fetchone(), (900,))
         for (preview,) in self.db.execute("SELECT DISTINCT preview FROM images"):

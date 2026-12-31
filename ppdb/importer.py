@@ -6,9 +6,10 @@ from pathlib import Path
 
 from PIL import Image
 
-from ppdb import reader, sophon_audit
+from ppdb import reader, scraper, sophon_audit
 from ppdb.domain import classify, persona_part, primary
 from ppdb.normalize import text_asset
+from ppdb.serialization import TextAsset
 from ppdb.unity_index_v22 import open_file, target, texture
 
 
@@ -166,8 +167,13 @@ def unity(db, cfg, dest):
         for pid, o in asset.objects.items():
             t = o.type.value
             raw = o.get_raw_data()
-            obj = o.read(check_read=t != 114) if t in (1, 4, 49, 114, 115, 213, 224) else None
+            obj = o.read(check_read=t != 114) if t in (1, 4, 114, 115, 213, 224) else None
             name = getattr(obj, "m_Name", "")
+            if t == 49:
+                serialized = TextAsset.parse(raw)
+                if serialized.serialize() != raw:
+                    raise ValueError("TextAsset roundtrip mismatch")
+                name = serialized.name
             if t in (21, 43, 74, 91, 128):
                 length = int.from_bytes(raw[:4], "little")
                 if length > len(raw) - 4:
@@ -233,7 +239,9 @@ def unity(db, cfg, dest):
                 link("parent", obj.m_Father)
                 link("owner", obj.m_GameObject)
             elif t == 49:
-                text_asset(db, name, obj.m_Script.encode("utf8", "surrogateescape"), src, pid)
+                text_asset(db, name, serialized.payload, src, pid)
+            elif o.type.name == "ResourceManager":
+                scraper.manager(db, asset, src, pid, o.read(), names)
             elif t == 28:
                 db.execute(
                     "INSERT INTO textures VALUES (?,?,?,?,?,?,?,?,?)",
@@ -248,6 +256,7 @@ def unity(db, cfg, dest):
                     "INSERT INTO sprites VALUES (?,?,?,?,?,?,?)",
                     (name, rect.x, rect.y, rect.width, rect.height, src, pid),
                 )
+                scraper.sprite_word(db, name, obj.m_RD.settingsRaw, src, pid)
                 preview(db, dest, obj.image, name, "Sprite", src, pid)
     for row in sorted(edges):
         table = "edges" if row[3:] in ids else "unresolved"

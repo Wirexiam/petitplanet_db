@@ -4,10 +4,12 @@ import csv
 import json
 import re
 
+from ppdb.serialization import text
+
 
 def text_asset(db, name, raw, src, pid):
     try:
-        body = raw.decode("utf-8-sig")
+        body = text(raw)
     except UnicodeDecodeError:
         db.execute("INSERT INTO texts VALUES (?,?,?,?,?,?)", (name, "binary", src, pid, len(raw), None))
         return

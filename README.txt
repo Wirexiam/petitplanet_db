@@ -50,3 +50,23 @@ Petit Planet DB · Локальная исследовательская энц�
   SELECT * FROM scripts WHERE refs>0 ORDER BY refs DESC LIMIT 10;
 
 Подробнее см. PROJECT_STATE.md, RESEARCH.md и DATA_SOURCES.md.
+
+Текст и диалоги
+Проверка TextAsset, поля Sprite и структурные индексы включены при обычной сборке. Для известной таблицы реплик добавьте в dialogue_sources пару "имя_файла#pathID" и "JSON", "CSV" или "TSV". Обязательны поля id, speaker, text. Необязательны locale и next. JSON принимает массив или объект с полем dialogues. Указатель next хранится как исходное значение, в том числе при отсутствии адресата. Не добавляйте служебные словари.
+
+Английская озвучка, необязательно
+1. Соберите базу как обычно с пустыми voice_results и voice_review и выключенным listening_samples. Для работы со звуком установите отдельные зависимости
+  .\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt
+2. В voice_models укажите два локальных каталога моделей CTranslate2 Whisper tiny и small под ключами tiny и small. В каждом нужны model.bin, tokenizer.json и config.json. Модели не входят в проект. Распознавание работает локально без запроса сведений об игре.
+3. Проверьте несколько записей и продолжите на том же устройстве
+  .\.venv\Scripts\python.exe -m ppdb.transcribe --device cpu --limit 8
+  .\.venv\Scripts\python.exe -m ppdb.transcribe --device cpu
+Для подходящего окружения CUDA использовались --device cuda --workers 4 --batch 32. Кэш пополняется после каждого пакета. Для смены вычислительного режима, параметров или токенизатора сохраните старый кэш отдельно и начните с пустого. Число пар после --limit отражает только обработанную часть.
+4. Задайте voice_results путём generated/control/voice-<ревизия>.sqlite, подставив номер ревизии. Повторите build.py. Смотрите «Исследователь» → «Английские записи · ASR» и «Покрытие игрового контента».
+5. Для разметки укажите voice_review путём к локальному JSON в generated/control. Объект содержит номер revision и массив evidence. Поля каждой записи — id строкой, sha256 из voice_readings, kind, subject, label, description. Допустимы self (говорящий представился в обеих версиях), story (сюжетный фрагмент), mention (упоминание), name (название с описанием), item (предмет с известными характеристиками). Для item также нужны attribute, целое value и unit. Фиксируйте только значения из источника. Для проигрывателя включите listening_samples и повторите сборку. WAV создаются только для выбранных записей в generated/speech. Прежние файлы остаются локально.
+6. Сводка и экспорт
+  SELECT * FROM coverage ORDER BY stage;
+  SELECT count(*) FROM voice_readings WHERE agreement=1;
+  .\.venv\Scripts\python.exe build.py --export coverage speech_lines content_evidence
+
+У ASR статус verify. Совпадение слов не гарантирует правильное написание имени или полноту фразы. Расшифровки, аудио и рабочая разметка исключены из Git.

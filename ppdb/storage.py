@@ -30,7 +30,7 @@ def history(db, prior, release):
         old = readonly(prior)
         try:
             version = old.execute("pragma user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3):
+            if version not in (0, 1, 2, 3, 4):
                 raise ValueError("Unsupported database")
             if version >= 2:
                 db.executemany(

@@ -13,6 +13,17 @@ SECTIONS = {
     "persona": "Игры с NPC",
     "persona_mentions": "Упоминания игр NPC",
     "audio_headers": "Заголовки Wwise",
+    "coverage": "Покрытие игрового контента",
+    "dialogue_lines": "Реплики из таблиц",
+    "speech_lines": "Совпадения распознавания",
+    "voice_readings": "Английские записи · ASR",
+    "content_evidence": "Сюжет и персонажи · аудио",
+    "item_claims": "Свойства предметов из реплик",
+    "structures": "Массивы и таблицы",
+    "resource_paths": "Пути ресурсов Unity",
+    "resource_refs": "Зависимости ресурсов",
+    "sprite_flags": "Поля спрайтов",
+    "ui_labels": "Интерфейс · отдельно от сюжета",
     "notes": "Вопросы исследования",
     "objects": "Объекты Unity",
     "edges": "Связи объектов",
@@ -51,6 +62,7 @@ SOURCES = {
     "changes": "fingerprints",
     "categories": "ppdb/domain.py",
     "statuses": "ppdb/domain.py",
+    "coverage": "ppdb/content.py",
 }
 
 

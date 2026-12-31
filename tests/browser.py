@@ -57,6 +57,27 @@ with sync_playwright() as pw:
         page.locator("#card button").filter(has_text="Экземпляр").first.click()
         expect(page.locator("#card")).to_contain_text("level0#7")
         page.click("#close")
+        page.click("#tab-research")
+        page.select_option("#section", "coverage")
+        expect(page.locator("#list button")).to_have_count(5)
+        if page.evaluate(
+            "DATA.content_evidence[2].length && DATA.build[2].some(r=>r[0]==='listening_samples')"
+        ):
+            page.select_option("#section", "content_evidence")
+            page.locator("#list button").first.press("Enter")
+            duration = page.locator("#card audio").evaluate(
+                """audio => new Promise((resolve,reject) => {
+                    audio.onloadedmetadata=()=>resolve(audio.duration);
+                    audio.onerror=()=>reject(new Error(audio.error.message));
+                    audio.preload='metadata';
+                    audio.load();
+                })""",
+                timeout=8000,
+            )
+            assert duration > 0
+            page.locator("#card button").filter(has_text="ASR").first.click()
+            expect(page.locator("#card")).to_contain_text("transcript")
+            page.keyboard.press("Escape")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
         print("OK", width)

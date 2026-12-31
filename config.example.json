@@ -1,7 +1,20 @@
 {
   "client": "../PetitPlanet/Petit Planet Game",
-  "unity": ["resources.assets", "globalgamemanagers.assets", "level0", "sharedassets0.assets", "globalgamemanagers", "Resources/unity default resources", "Resources/unity_builtin_extra"],
+  "unity": [
+    "resources.assets",
+    "globalgamemanagers.assets",
+    "level0",
+    "sharedassets0.assets",
+    "globalgamemanagers",
+    "Resources/unity default resources",
+    "Resources/unity_builtin_extra"
+  ],
   "sophon_csv": null,
   "sophon_manifest": null,
-  "snapshot_revision": null
+  "snapshot_revision": null,
+  "dialogue_sources": {},
+  "voice_models": {},
+  "voice_results": null,
+  "voice_review": null,
+  "listening_samples": false
 }
