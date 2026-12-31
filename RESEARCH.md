@@ -24,3 +24,32 @@
 - TextAsset декодировался с заменой повреждённых символов. Под общим типом text есть HTML, JavaScript и CSV. Для zh-cn и zh-tw одному коду соответствуют разные ресурсы SDK (интерфейс и коды стран).
 - Старый сборщик проверял только размеры файлов Sophon и использовал прошлый CSV медиазаписей. res_versions.json фактически содержит CSV. Доступны заголовки RIFF/WAVE, AKPK и таблицы @UTF контейнера CRID.
 - В 1936 BLK и трёх OBB содержимое не исследуем. Нулевое число сигнатур в выборке PPReader не доказывает отсутствия игровых таблиц. Защищённые данные, исполняемый код и игровой процесс исключены.
+
+## Проверка после реализации
+
+Повторное чтение семи файлов через таблицу v22 и UnityPy дало одинаковые pathID, смещения и длины. Раскладка отдельных Texture2D отличается от стандартного декодера. Введена проверка двух вариантов смещения, длины встроенного блока или ссылки на соседний resS. Для RHalf и RFloat строится серый предпросмотр первого mip с ограничением значений диапазоном 0…1. Из 527 текстур 509 дают изображение. Все 390 спрайтов имеют связь с текстурой. Изображения до 512 пикселей дедуплицированы по размеру и байтам RGBA.
+
+Извлечены 11297 записей состава GameObject, 8507 владельцев MonoBehaviour и Transform, 3334 родительские связи, 390 связей Sprite и 5111 ссылок на скрипты. Из всех MonoScript прямые ссылки в доступных файлах имеют 181. Две новые привязки — level0#7 → globalgamemanagers.assets#11985 (GameLaunch) и sharedassets0.assets#4 → globalgamemanagers.assets#9274 (GameConfig).
+
+Исходный манифест Sophon совпал с CSV по записям файлов и блоков. Повторно проверены все 2244 MD5 основного пакета. Для 2132 записей res_versions.json найдены файлы подходящего размера. Назначений в res_package_catalog.json — 2066. В 79 пакетах Wwise обнаружены 3011 банков версии 154 и 35310 заголовков WAVE. Все ID банков совпадают с таблицей AKPK. У всех 116 роликов прочитаны размеры, число кадров и дробная частота. 50 относятся к каталогу Tutorial, в том числе Fishing_Bite, InsectCatching и Plant_Crop. Это вывод по каталогу и заголовкам. Визуальное содержание не анализировалось.
+
+Все 47 TextAsset совпали с прежним снимком по содержимому. Найдены 37 JSON, по три Lua, HTML и JavaScript, один CSV. В словарях SDK 11565 строк интерфейса и 4110 записей кодов стран. В справочнике русского интерфейса 771 ключ. Игровую локализацию среди этих таблиц подтвердить не удалось.
+
+## NPCPersonaGameModule
+
+Сборка Assembly-CSharp, пространство miHoYo.HYG, класс NPCPersonaGameModule, файл globalgamemanagers.assets. Основное описание имеет pathID 11710. В названиях шести дополнительных ресурсов используется написание NpcPersonaGameModule. Ни у одного из семи описаний нет прямых ссылок MonoBehaviour в доступной выборке. По всей коллекции у 2413 скриптов поля name и class отличаются.
+
+| Суффикс | pathID | Похожие имена | Пример и его pathID |
+|---|---:|---:|---|
+| InsectFight | 12212 | 2 | ConfigVarIsInsectFightWin #1578, ConfigVarGetInsectFightRewards #1252 |
+| Gem | 667 | 13 | ConfigVarGetGemstoneOpenRemainCount #3375. Связь с Gemstone предположительна |
+| Quiz | 8915 | 4 | ConfigVarGetCurrentQuizQuestionId #3938 |
+| Jellyfish | 9334 | 1 | CfgBTStopJellyFishNode #12385 |
+| Qte | 9660 | 5 | NpcPersonaGameModule.Qte.ViewData #7920, класс QteGameNodeViewData |
+| Dispatch | 10065 | 7 | CfgBTRequestNpcDispatchConfirmNode #7343 |
+
+Выборка persona_mentions допускает ConfigVar, CfgBT и отдельный Qte.ViewData. В группе «Бои насекомых» дополнительно учитываются ConfigVarNpcInsectDirectionScore и ConfigVarCheckInputInInsectMove. У всех пяти меток этой подкатегории refs равен нулю. Общие имена ConfigVarCanNpcStartPersonaGameNow #1375, ConfigVarGetNpcPersonaGameRewardItemConfigId #4554 и CsNPCPersonaGameModuleUtil #3320 дают направления поиска. Имена не содержат фактических значений наград, условий, параметров боя или доказательства вызовов. Подтверждение потребует независимого источника.
+
+## Ограничения классификации
+
+Правила применяются к name, class, namespace и assembly в этом порядке. Основная тема в scripts.topic и videos.topic сохранена для совместимости. Полный состав хранится в tags и video_tags. Поиск по имени допускает совпадения технических тестов с игровой темой. Исключения для Question, Request, Permission, Emission, Concurrency и ряда других слов проверяются тестами. Прямые ссылки видны в карточке и не повышают достоверность тематической интерпретации.
