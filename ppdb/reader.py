@@ -93,3 +93,18 @@ def video_info(f, blocks):
                     ]
             break
     return [None] * 6
+
+
+def audio_header(f, offset, size):
+    """Только открытый заголовок записи Wwise. Данные потока не читаются."""
+    f.seek(offset)
+    data = f.read(min(36, size))
+    if len(data) >= 16 and data.startswith(b"BKHD"):
+        length, version, bank_id = struct.unpack_from("<III", data, 4)
+        if 8 <= length <= size - 8:
+            return ("BKHD", None, None, None, version, bank_id)
+    if len(data) >= 36 and data[:4] == b"RIFF" and data[8:16] == b"WAVEfmt ":
+        length, codec, channels, rate = struct.unpack_from("<IHHI", data, 16)
+        if 16 <= length <= size - 20 and channels and rate:
+            return ("WAVE", codec, channels, rate, None, None)
+    return None

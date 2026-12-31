@@ -30,9 +30,9 @@ def history(db, prior, release):
         old = readonly(prior)
         try:
             version = old.execute("pragma user_version").fetchone()[0]
-            if version not in (0, 1, 2):
+            if version not in (0, 1, 2, 3):
                 raise ValueError("Unsupported database")
-            if version == 2:
+            if version >= 2:
                 db.executemany(
                     "INSERT INTO releases VALUES (?,?,?,?)",
                     old.execute("SELECT * FROM releases WHERE revision<>?", (revision,)),

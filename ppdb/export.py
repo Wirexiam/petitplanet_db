@@ -11,6 +11,8 @@ SECTIONS = {
     "videos": "Видеоролики",
     "images": "Изображения",
     "persona": "Игры с NPC",
+    "persona_mentions": "Упоминания игр NPC",
+    "audio_headers": "Заголовки Wwise",
     "notes": "Вопросы исследования",
     "objects": "Объекты Unity",
     "edges": "Связи объектов",
@@ -70,7 +72,7 @@ def index_and_write(db, path):
             def evidence(cols=cols, key=key, values=values):
                 for i, row in enumerate(values):
                     r = dict(zip(cols, row, strict=True))
-                    source = r.get("source") or r.get("path") or SOURCES.get(key, key)
+                    source = r.get("source") or SOURCES.get(key) or r.get("path") or key
                     if "path_id" in r:
                         source += f"#{r['path_id']}"
                     status = r.get("status", "fact")

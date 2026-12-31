@@ -67,6 +67,13 @@ def inventory(db, cfg, dest, revision):
                     "INSERT INTO media VALUES (?,?,?,?,?,?)",
                     [(k, i, lang, path, o, b) for k, i, lang, o, b in rows],
                 )
+                if ext == ".pck":
+                    headers = []
+                    for kind, ident, lang, offset, length in sorted(rows, key=lambda r: r[3]):
+                        header = reader.audio_header(f, offset, length)
+                        if header:
+                            headers.append((kind, ident, lang, path, offset, *header))
+                    db.executemany("INSERT INTO audio_headers VALUES (?,?,?,?,?,?,?,?,?,?,?)", headers)
                 if ext == ".usm":
                     tags = classify(p.name)
                     db.execute(

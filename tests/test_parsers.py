@@ -2,7 +2,7 @@ import io
 import struct
 import unittest
 
-from ppdb.reader import banks, utf_header, video
+from ppdb.reader import audio_header, banks, utf_header, video
 from ppdb.sophon_audit import fields, load
 from ppdb.unity_index_v22 import index
 
@@ -13,6 +13,13 @@ class Formats(unittest.TestCase):
         self.assertEqual(list(banks(io.BytesIO(blob), len(blob))), [("bank", "123", "7", 52, 3)])
         with self.assertRaises(ValueError):
             list(banks(io.BytesIO(blob), len(blob) - 1))
+
+    def test_wave(self):
+        blob = struct.pack("<4sI8sIHHIIHH", b"RIFF", 28, b"WAVEfmt ", 16, 1, 2, 48000, 192000, 4, 16)
+        self.assertEqual(audio_header(io.BytesIO(blob), 0, len(blob)), ("WAVE", 1, 2, 48000, None, None))
+        self.assertIsNone(audio_header(io.BytesIO(blob), 0, 29))
+        bank = struct.pack("<4sIII", b"BKHD", 8, 154, 777)
+        self.assertEqual(audio_header(io.BytesIO(bank), 0, len(bank))[-2:], (154, 777))
 
     def test_video(self):
         blob = struct.pack(">4sIHHB", b"CRID", 8, 5, 1, 2) + b"xx "
