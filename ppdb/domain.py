@@ -249,11 +249,7 @@ RULES = [
 
 def classify(name, cls="", namespace="", assembly=""):
     fields = dict(name=name, **{"class": cls}, namespace=namespace, assembly=assembly)
-    game = (
-        not assembly
-        or assembly.startswith("Assembly-")
-        or namespace.startswith("miHoYo.HYG")
-    )
+    game = not assembly or assembly.startswith("Assembly-") or namespace.startswith("miHoYo.HYG")
     result = []
     for group, key, pattern in RULES:
         if group != "technical" and not game:
@@ -276,8 +272,5 @@ def persona_part(name, cls):
 
 def primary(tags):
     return next(
-        label
-        for _, children in TREE.values()
-        for key, (label, _) in children.items()
-        if key == tags[0][0]
+        label for _, children in TREE.values() for key, (label, _) in children.items() if key == tags[0][0]
     )

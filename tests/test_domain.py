@@ -9,8 +9,7 @@ class Rules(unittest.TestCase):
 
     def test_multi(self):
         self.assertTrue(
-            {"npc", "fight", "insect", "persona"}
-            <= self.tags("NpcPersonaGameModule.InsectFight")
+            {"npc", "fight", "insect", "persona"} <= self.tags("NpcPersonaGameModule.InsectFight")
         )
         self.assertEqual(self.tags("ConfigVarGetCookRecipeName"), {"cook", "recipe"})
         self.assertIn(
@@ -40,6 +39,4 @@ class Rules(unittest.TestCase):
                 persona_part("NpcPersonaGameModule." + part, "NPCPersonaGameModule"),
                 part,
             )
-        self.assertIsNone(
-            persona_part("NpcPersonaGameModule.Qte.ViewData", "QteGameNodeViewData")
-        )
+        self.assertIsNone(persona_part("NpcPersonaGameModule.Qte.ViewData", "QteGameNodeViewData"))
